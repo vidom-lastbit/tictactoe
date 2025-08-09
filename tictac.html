@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Cờ Caro</title>
+</head>
+<body>
+  <h2>Trò chơi Cờ Caro</h2>
+  <div id="turn">Lượt chơi: X</div>
+  <table id="board" border="1"></table>
+  <div id="result"></div>
+
+  <script>
+    /*
+    Hiển thị bàn cờ lên giao diện -> Người chơi click vào 1 ô -> Kiểm tra ô đó còn trống không
+                                                                        |
+                                                                        |
+                                                                        V
+                                                                  Nếu còn trống
+                                                                        |
+                                                                        |
+                                                                        V
+                                                                  Điền X vào ô
+                                                                        |
+                                                                        |
+                                                                        V
+                               Nếu chưa có người thắng<------Kiểm tra có ai thắng chưa ?
+                                           |                            |
+                                           |                            |
+                                           V                            V                                                                       V
+                               Kiểm tra kết quả hòa ?           Nếu có người thắng
+                                           |                            |
+                                           |                            |
+                                           V                            V
+                          Nếu hòa thì hiển thị kết quả hòa       Hiển thị kết quả
+                                           |
+                                           |
+                                           V
+                          Nếu chưa kết thúc thì đổi lượt chơi
+                                           |
+                                           |
+                                           V
+                                Tiếp tục vòng chơi mới
+         
+    */
+    // Mảng 2 chiều có kích thước 3x3
+    let board = [
+      ['.', '.', '.'],
+      ['.', '.', '.'],
+      ['.', '.', '.']
+    ];
+    // Biến lưu người chơi hiện tại, bắt đầu là X
+    let currentPlayer = 'X';
+
+    function renderBoard() {
+      // Xóa nội dung bảng cũ để vẽ lại bảng mới sau mỗi lượt chơi
+      let table = document.getElementById("board");
+      table.innerHTML = "";
+      // Tạo từng dòng của bảng
+      for (let i = 0; i < 3; i++) {
+        let row = document.createElement("tr");
+        // Tạo từng ô trong dòng và gán giá trị từ mảng board
+        for (let j = 0; j < 3; j++) {
+          let cell = document.createElement("td");
+          cell.innerText = board[i][j];
+          // Thiết lập kích thước và căn giữa nội dung ô
+          cell.setAttribute("width", "50");
+          cell.setAttribute("height", "50");
+          cell.setAttribute("align", "center");
+          // Gán một hàm xử lý sự kiện cho ô cờ (cell) khi người chơi click vào
+          // Đây là điểm bắt đầu của tương tác người dùng
+          cell.onclick = function() {
+            /*
+            Kiểm tra hai điều kiện:
+            Ô được click phải trống ('.')
+            Chưa có người thắng (hàm checkWinner() trả về null)
+            Nếu cả hai điều kiện đúng, thì cho phép người chơi đi nước tiếp theo
+            */
+            if (board[i][j] === '.' && !checkWinner()) {
+              // Ghi ký hiệu của người chơi hiện tại ('X' hoặc 'O') vào ô được chọn
+              board[i][j] = currentPlayer;
+              /*
+              Sử dụng toán tử ba ngôi để chuyển lượt chơi:
+              Nếu người chơi hiện tại là 'X', thì chuyển sang 'O'
+              Ngược lại, chuyển từ 'O' sang 'X'
+              */
+              currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+              // Cập nhật giao diện để hiển thị người chơi tiếp theo
+              // Giúp người chơi biết ai đang đến lượt
+              document.getElementById("turn").innerText = "Lượt chơi: " + currentPlayer;
+              // Gọi hàm renderBoard() để vẽ lại bảng cờ trên giao diện
+              // Hiển thị trạng thái mới sau khi người chơi vừa đi
+              renderBoard();
+              // Gọi lại hàm checkWinner() để kiểm tra xem có ai thắng sau nước đi vừa rồi
+              // Lưu kết quả vào biến winner
+              let winner = checkWinner();
+              // Nếu có người thắng (winner khác null), thì hiển thị kết quả lên giao diện
+              if (winner) {
+                document.getElementById("result").innerText = "Người thắng: " + winner;
+              }
+            }
+          };
+          row.appendChild(cell);
+        }
+        table.appendChild(row);
+      }
+    }
+
+    function checkWinner() {
+      // Kiểm tra hàng
+      for (let i = 0; i < 3; i++) {
+        if (board[i][0] !== '.' && board[i][0] === board[i][1] && board[i][1] === board[i][2]) {
+          return board[i][0];
+        }
+      }
+      // Kiểm tra cột
+      for (let j = 0; j < 3; j++) {
+        if (board[0][j] !== '.' && board[0][j] === board[1][j] && board[1][j] === board[2][j]) {
+          return board[0][j];
+        }
+      }
+      // Kiểm tra đường chéo
+      if (board[0][0] !== '.' && board[0][0] === board[1][1] && board[1][1] === board[2][2]) {
+        return board[0][0];
+      }
+      if (board[0][2] !== '.' && board[0][2] === board[1][1] && board[1][1] === board[2][0]) {
+        return board[0][2];
+      }
+      return null;
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>
